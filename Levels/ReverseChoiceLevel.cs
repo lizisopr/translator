@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using translator.Models;
 using translator.Services;
 using System.Linq;
@@ -16,7 +15,7 @@ namespace translator.Levels
         public override bool Round(int roundNumber)
         {
             List<string[]> pairs = WordPairs();
-            string[] pair = Pick(pairs);
+            string[] pair = PickWord(pairs);
             List<string> pool = pairs.Select(p => p[0]).ToList();
             string question = $"How do you say \"{pair[1]}\" in {LangInfo.Name(Player.Learning)}?";
             bool ok = MultipleChoice(question, pair[0], pool);

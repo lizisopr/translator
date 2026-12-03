@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Linq;
 using System.Diagnostics;
+using System.Linq;
+using translator.Exceptions;
 using translator.Models;
 using translator.Services;
 
 namespace translator.Levels
 {
+
+    //yvela levelis saerto logika - memkvidreoba da polimorfizmi
     public abstract class Level
     {
         public const int Rounds = 5;
@@ -16,39 +18,68 @@ namespace translator.Levels
         protected readonly GameData Data;
         protected readonly User Player;
         protected readonly Random Rng;
+        protected readonly MistakeLog Mistakes;
+
+        protected string[]? LastWord;
 
         public int Number { get; }
 
-        public string Name => Texts.Both("level" + Number, Player);
+        public string Name => Texts.LevelLabel(Number, Player);
 
+
+        //inaxavs levelistvis sawiro monacemebs
         protected Level(int number, GameData data, User player)
         {
             Number = number;
             Data = data;
             Player = player;
             Rng = data.Rng;
+            Mistakes = new MistakeLog(player);
         }
 
+        //gansazghvravs gamoiyeneba tu ara sichqaris bonusi
         protected virtual bool UsesSpeedBonus => false;
 
         public abstract bool Round(int roundNumber);
 
+        //martavs levelebis tamashebs
         public bool Play(bool practice)
         {
-            ConsoleUi.Title($"Level {Number}: {Name}");
+            ConsoleUi.Title(Name);
+
             if (practice)
             {
                 ConsoleUi.Info("(practice mode — no points are added)");
             }
 
             int correct = 0;
+
             for (int i = 1; i <= Rounds; i++)
             {
                 Console.WriteLine();
                 ConsoleUi.Info($"--- Question {i}/{Rounds} ---");
+
+                LastWord = null;
                 Stopwatch timer = Stopwatch.StartNew();
-                bool ok = Round(i);
+                bool ok;
+
+                try
+                {
+                    ok = Round(i);
+                }
+                catch (NotEnoughWordsException ex)
+                {
+                    ConsoleUi.Bad(ex.Message);
+                    return false;
+                }
+
                 timer.Stop();
+
+                if (!practice)
+                {
+                    Data.Statistics.Record(Number, ok);
+                }
+
                 if (!ok)
                 {
                     continue;
@@ -81,9 +112,10 @@ namespace translator.Levels
                 return true;
             }
 
+            //gamodis levelis warmatebit dasrulebis shemtxvevashi
             int bonus = Number * 50;
             Player.Points += bonus;
-            Player.Level = Number + 1;
+            Player.Level = Math.Max(Player.Level, Math.Min(Number + 1, User.MaxLevel + 1));
             Player.Nickname = Texts.Get("nick" + Number, Player.Learning);
             ConsoleUi.Good($"Congratulations! Level {Number} completed! Bonus: +{bonus} points");
             ConsoleUi.Highlight($"New nickname: {Player.Nickname}");
@@ -93,19 +125,91 @@ namespace translator.Levels
 
         protected List<string[]> WordPairs()
         {
-            return Data.Dictionary.Pairs(Player.Learning, Player.Native);
+            return Data.Dictionary.Pairs(Player.Learning, Player.Native)
+                .Where(p => TextTools.IsSingleWord(p[0]) && TextTools.IsSingleWord(p[1]))
+                .ToList();
         }
 
-        protected List<string[]> SentencePairs()
+        protected List<string[]> LetterWords()
         {
-            return Data.Sentences.Pairs(Player.Learning, Player.Native);
+            return WordPairs()
+                .Where(p => p[0].All(char.IsLetter) && p[0].Length >= 4)
+                .ToList();
         }
 
         protected string[] Pick(List<string[]> list)
         {
+            if (list.Count == 0)
+            {
+                throw new NotEnoughWordsException();
+            }
+
             return list[Rng.Next(list.Count)];
         }
 
+        protected string[] PickWord(List<string[]> source)
+        {
+            LastWord = Pick(source);
+            return LastWord;
+        }
+
+        protected string[] PickWord()
+        {
+            return PickWord(WordPairs());
+        }
+
+        //irchevs sityvebs wyvilebis ganmeorebis gareshe
+        protected List<string[]> PickDistinct(int count, List<string[]> source)
+        {
+            List<string[]> result = new List<string[]>();
+            foreach (string[] candidate in source.OrderBy(_ => Rng.Next()))
+            {
+                bool duplicate = result.Any(r =>
+                    TextTools.Normalize(r[0]) == TextTools.Normalize(candidate[0]) ||
+                    TextTools.Normalize(r[1]) == TextTools.Normalize(candidate[1]));
+                if (!duplicate)
+                {
+                    result.Add(candidate);
+                }
+                if (result.Count == count)
+                {
+                    break;
+                }
+            }
+
+            if (result.Count < count)
+            {
+                throw new NotEnoughWordsException();
+            }
+            return result;
+        }
+
+        protected List<string[]> PickDistinct(int count)
+        {
+            return PickDistinct(count, WordPairs());
+        }
+
+        protected string ShuffleLetters(string word)
+        {
+            char[] letters = word.ToCharArray();
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                for (int i = letters.Length - 1; i > 0; i--)
+                {
+                    int j = Rng.Next(i + 1);
+                    char temp = letters[i];
+                    letters[i] = letters[j];
+                    letters[j] = temp;
+                }
+                if (new string(letters) != word)
+                {
+                    break;
+                }
+            }
+            return new string(letters);
+        }
+
+        //qmnis otxamde savaraudo pasuxs
         protected bool MultipleChoice(string question, string correct, List<string> pool)
         {
             List<string> options = new List<string> { correct };
@@ -126,6 +230,7 @@ namespace translator.Levels
             return shuffled[index] == correct;
         }
 
+        //amowmebs momxmareblis mier sheyvanil pasuxs
         protected bool TypedAnswer(string question, string correct)
         {
             Console.WriteLine(question);
@@ -133,7 +238,31 @@ namespace translator.Levels
             return TextTools.Normalize(answer) == TextTools.Normalize(correct);
         }
 
+        //amowmebs swor pasuxs da achvenebs shedegs
         protected bool Judge(bool ok, string correctAnswer, string nativeText)
+        {
+            ShowVerdict(ok);
+            if (!ok)
+            {
+                ConsoleUi.Bad("  Correct answer: " + correctAnswer);
+                if (LastWord != null)
+                {
+                    Mistakes.Add(LastWord);
+                }
+            }
+            ConsoleUi.Info($"  {LangInfo.Name(Player.Native)}: {nativeText}");
+            return ok;
+        }
+
+        //amowmebs ramdenime pasuxis saerto shedegs
+        protected bool JudgeMany(bool ok, string summary)
+        {
+            ShowVerdict(ok);
+            ConsoleUi.Info("  " + summary);
+            return ok;
+        }
+
+        protected void ShowVerdict(bool ok)
         {
             if (ok)
             {
@@ -142,10 +271,7 @@ namespace translator.Levels
             else
             {
                 ConsoleUi.Bad("✗ " + Texts.Get("wrong", Player.Learning) + " / " + Texts.Get("wrong", Player.Native));
-                ConsoleUi.Bad("  Correct answer: " + correctAnswer);
             }
-            ConsoleUi.Info($"  {LangInfo.Name(Player.Native)}: {nativeText}");
-            return ok;
         }
     }
 }

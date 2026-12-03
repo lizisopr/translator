@@ -4,6 +4,7 @@ using System.Text;
 
 namespace translator.Exceptions
 {
+    //agdebs errors rodesac momxmarebeli ukve arsebobs
     public class UserAlreadyExistsException : LinguaException
     {
         public string Username { get; }

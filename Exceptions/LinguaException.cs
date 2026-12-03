@@ -1,9 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace translator.Exceptions
 {
+    //sabaziso klasi exceptionebis
     public class LinguaException : Exception
     {
         public LinguaException(string message) : base(message)

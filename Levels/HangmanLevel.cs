@@ -1,26 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using translator.Models;
 using translator.Services;
 using System.Linq;
 
 namespace translator.Levels
 {
+    //gamocnobis tamashi sadac momxmarebeli asoebis sworad chawerit swor sityvas ighebs
     public class HangmanLevel : Level
     {
         private const int Lives = 6;
 
-        public HangmanLevel(GameData data, User player) : base(7, data, player)
+        public HangmanLevel(GameData data, User player) : base(4, data, player)
         {
         }
 
         public override bool Round(int roundNumber)
         {
-            List<string[]> candidates = WordPairs()
-                .Where(p => p[0].All(char.IsLetter) && p[0].Length >= 4)
-                .ToList();
-            string[] pair = Pick(candidates);
+            string[] pair = PickWord(LetterWords());
 
             string word = pair[0];
             string key = TextTools.Normalize(word);

@@ -1,17 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using translator.Exceptions;
 using translator.Models;
-using System.Linq;
 
 namespace translator.Services
 {
+
+    //inaxavs leqsikonis monacemebs da asrulebs targmans
     public class DictionaryStore
     {
         private readonly string path;
         private readonly List<DictionaryEntry> entries = new();
-
         public DictionaryStore(string path)
         {
             this.path = path;
@@ -20,16 +19,21 @@ namespace translator.Services
 
         public int Count => entries.Count;
 
+
+        //tvirtavs leqsikonis monacemebs failidan
         private void Load()
         {
             foreach (string raw in FileStorage.ReadLines(path))
             {
                 string line = raw.Trim();
+
                 if (line.Length == 0 || line.StartsWith("#"))
                 {
                     continue;
                 }
+
                 DictionaryEntry? entry = DictionaryEntry.FromLine(line);
+
                 if (entry != null)
                 {
                     entries.Add(entry);
@@ -37,16 +41,20 @@ namespace translator.Services
             }
         }
 
+        //inaxavs leqsikonis monacemebs failshi
         public void Save()
         {
-            List<string> lines = new List<string> { "# ka|en|ru" };
+            List<string> lines = new List<string> { "# ka|en|ru|fr" };
+
             foreach (DictionaryEntry entry in entries)
             {
                 lines.Add(entry.ToLine());
             }
+
             FileStorage.WriteLines(path, lines);
         }
 
+        //edzebs mititebuli sityvis targmans da tu ver ipova eroors agdebs
         public string Translate(Lang from, Lang to, string word)
         {
             string? result = Find(from, to, word);
@@ -57,9 +65,11 @@ namespace translator.Services
             return result;
         }
 
+        //poulobs sityvis targmans mititebuli enis mixedvit
         public string? Find(Lang from, Lang to, string word)
         {
             string key = TextTools.Normalize(word);
+
             foreach (DictionaryEntry entry in entries)
             {
                 if (entry.Has(from) && entry.Has(to) && TextTools.Normalize(entry[from]) == key)
@@ -70,9 +80,22 @@ namespace translator.Services
             return null;
         }
 
+        //amatebs axal targmans an cvlis ukve arsebul targmans
         public void Add(Lang from, Lang to, string word, string translation)
         {
+            if (from == to)
+            {
+                throw new ArgumentException("Source and target languages must be different.");
+            }
+
+            if (string.IsNullOrWhiteSpace(word) ||
+                string.IsNullOrWhiteSpace(translation))
+            {
+                throw new ArgumentException("Word and translation cannot be empty.");
+            }
+
             string key = TextTools.Normalize(word);
+
             foreach (DictionaryEntry entry in entries)
             {
                 if (entry.Has(from) && TextTools.Normalize(entry[from]) == key)
@@ -82,9 +105,11 @@ namespace translator.Services
                     return;
                 }
             }
+
             DictionaryEntry created = new DictionaryEntry("", "", "");
             created[from] = word;
             created[to] = translation;
+
             entries.Add(created);
             Save();
         }

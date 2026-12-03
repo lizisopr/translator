@@ -4,8 +4,14 @@ using System.Text;
 
 namespace translator.Services
 {
+    //amushavebs da aregulirebs sheyvanil teqsts
     public static class TextTools
     {
+        public static bool IsSingleWord(string text)
+        {
+            return text.Length > 0 && text.All(c => char.IsLetter(c) || c == '-' || c == '\'');
+        }
+
         public static string Normalize(string text)
         {
             StringBuilder builder = new StringBuilder();

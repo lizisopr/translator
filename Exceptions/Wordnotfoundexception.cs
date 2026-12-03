@@ -3,6 +3,7 @@ using System.Text;
 
 namespace translator.Exceptions
 {
+    //agdebs errors rodesac sityva leqsikonshi ver idzebneba
     public class WordNotFoundException : LinguaException
     {
         public string Word { get; }
