@@ -11,6 +11,8 @@ namespace translator.Services
     {
         private readonly string path;
         private readonly List<DictionaryEntry> entries = new();
+
+        //qmnis leqsikons da tvirtavs monacemebs failidan
         public DictionaryStore(string path)
         {
             this.path = path;
@@ -80,7 +82,7 @@ namespace translator.Services
             return null;
         }
 
-        //amatebs axal targmans an cvlis ukve arsebul targmans
+        //amatebs axal targmans an cvlis ukve arsebuls
         public void Add(Lang from, Lang to, string word, string translation)
         {
             if (from == to)

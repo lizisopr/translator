@@ -4,7 +4,7 @@ using translator.Models;
 
 namespace translator.Services
 {
-    //inaxavs momxmareblis mier mopovebul medlebs
+    //itvlis momxmareblis mier mopovebul medlebs qulebisa da progresis mixedvit
     public static class Medals
     {
         public static List<string> Earned(User user, int totalBooks)

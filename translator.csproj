@@ -17,5 +17,8 @@
 		</None>
 	</ItemGroup>
 
+	<ItemGroup>
+		<Compile Remove="translator\**\*.cs" />
+	</ItemGroup>
 </Project>
 

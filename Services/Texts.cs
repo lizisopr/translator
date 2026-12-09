@@ -64,6 +64,7 @@ namespace translator.Services
             return Table.TryGetValue(key, out string[]? values) ? values[(int)lang] : key;
         }
 
+        //abrunebs levelis saxels mshobliur da saswavl enaze
         public static string LevelLabel(int number, User user)
         {
             return Get("levelword", user.Native) + " " + number + " / " + Get("levelword", user.Learning) + " " + number;

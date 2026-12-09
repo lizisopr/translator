@@ -38,4 +38,4 @@ namespace translator.Levels
             return Judge(ok, pair[1], pair[1]);
         }
     }
-    }
+  }

@@ -123,6 +123,7 @@ namespace translator.Levels
             return true;
         }
 
+        //abrunebs sityvebis wyvilebs saswavl da mshobliur enaze
         protected List<string[]> WordPairs()
         {
             return Data.Dictionary.Pairs(Player.Learning, Player.Native)
@@ -137,6 +138,7 @@ namespace translator.Levels
                 .ToList();
         }
 
+        //archevs ert elements siidan da sicarielis shemtxvevashi agdebs errors
         protected string[] Pick(List<string[]> list)
         {
             if (list.Count == 0)
@@ -147,6 +149,7 @@ namespace translator.Levels
             return list[Rng.Next(list.Count)];
         }
 
+        //irchevs sityvas da inaxavs LastWord-shi, rom araswori pasuxis shemtxvevashi shecdomebshi chaweros
         protected string[] PickWord(List<string[]> source)
         {
             LastWord = Pick(source);
@@ -262,6 +265,7 @@ namespace translator.Levels
             return ok;
         }
 
+        //achvenebs swori an araswori pasuxis nishans mshobliur da saswavlo enaze
         protected void ShowVerdict(bool ok)
         {
             if (ok)

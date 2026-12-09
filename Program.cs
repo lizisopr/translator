@@ -15,13 +15,14 @@ GameData data = new GameData(
     new DictionaryStore(Path.Combine(FileStorage.DataDir, "dictionary.txt")),
     new SentenceStore(Path.Combine(FileStorage.DataDir, "sentences.txt")));
 
-//wignebisa da anbanis monacemebi
+//wignebis monacemebi failebidan
+//anbani kodshia tvitonve agebuli
 BookStore books = new BookStore(Path.Combine(FileStorage.DataDir, "Books"));
-AlphabetStore alphabet = new AlphabetStore(Path.Combine(FileStorage.DataDir, "alphabet.txt"));
+AlphabetStore alphabet = new AlphabetStore();
 
 Lang[] learnable = { Lang.En, Lang.Ru, Lang.Fr };
 
-//mtavari cikli programa imushavebs iiqamde sanam momxmarebeli exits ar aarchevs
+//mtavari cikli programa mushaobs iiqamde sanam momxmarebeli exits ar aarchevs
 while (true)
 {
     ConsoleUi.Title("LinguaTranslator — translator and language learning");
@@ -46,6 +47,7 @@ while (true)
     {
         Themes.Apply(user);
 
+        //
         if (user.IsAdmin)
         {
             AdminMenu();
@@ -73,7 +75,7 @@ User? Register()
             return null;
         }
 
-        //momxmareblis username unda sheicavdes minimum 3 asos da dasashvebiia mxolod asoebi ricxvebi da '_'
+        //momxmareblis username unda sheicavdes minimum 3 asos da dasashvebia mxolod asoebi ricxvebi da '_'
         if (name.Length < 3 || !name.All(c => char.IsLetterOrDigit(c) || c == '_'))
         {
             ConsoleUi.Bad("Username must be at least 3 letters/digits (underscore allowed).");
@@ -111,7 +113,7 @@ User? Register()
         break;
     }
 
-    //momxmarebeli irchevs saswavlad enas
+    //momxmarebeli irchevs saswavl enas
     Console.WriteLine("Which language do you want to learn?");
     int languageChoice = ConsoleUi.AskChoice(learnable.Select(LangInfo.Name).ToArray());
     Lang learning = learnable[languageChoice];
@@ -229,7 +231,7 @@ void ShowMistakeStatistics()
     ConsoleUi.Ask("Press Enter to go back...");
 }
 
-//ramdenma shedzlo yvela 15levelis dasruleba
+//ramdenma shedzlo 15 levelis dasruleba
 void ShowCompletedStatistics()
 {
     ConsoleUi.Title("Users who completed all 15 levels");
@@ -240,7 +242,7 @@ void ShowCompletedStatistics()
     ConsoleUi.Ask("Press Enter to go back...");
 }
 
-//yvelaze xshirad archeuli ena
+//yvelaze xshirad archeuli saswavli ena
 void ShowLanguageStatistics()
 {
     ConsoleUi.Title("Most popular learning language");
@@ -284,6 +286,8 @@ void ShowLevelDistribution()
     ConsoleUi.Ask("Press Enter to go back...");
 }
 
+
+//momxmareblebis menu
 void MainMenu(User user)
 {
     while (true)
@@ -330,6 +334,7 @@ void MainMenu(User user)
     }
 }
 
+//momxmarebeli irhevs saswavl enas
 Lang PickLanguage(string prompt, Lang? exclude)
 {
     Lang[] options = LangInfo.All.Where(l => l != exclude).ToArray();
@@ -356,7 +361,7 @@ void RunTranslator()
 
         try
         {
-            //jer leqsikonshi vedzebt targmans shemdeg winadadebebis failshi tu ver vipovit vushvebt ERRRRRORS
+            //jer leqsikonshi vedzebt targmans shemdeg winadadebebis failshi tu ver vipovit vushvebt errors
             string result = data.Dictionary.Find(from, to, word)
                 ?? data.Sentences.Find(from, to, word)
                 ?? throw new WordNotFoundException(word);
@@ -376,6 +381,7 @@ void RunTranslator()
     }
 }
 
+//wignis archeva da wakitxva ori enit
 void RunLessons(User user)
 {
     ConsoleUi.Title(Texts.Both("lessons", user));
@@ -408,7 +414,7 @@ void RunLessons(User user)
     Lang top = mode == 0 ? user.Learning : user.Native;
     Lang bottom = mode == 0 ? user.Native : user.Learning;
 
-    //wignebis satauri da abzacebi archeuli enis mixedvit
+    //wignebis satauri da abzacebi archeul enaze
     ConsoleUi.Title(book.Title[(int)top]);
     for (int i = 0; i < book.Paragraphs.Count; i++)
     {
@@ -428,6 +434,7 @@ void RunLessons(User user)
     ConsoleUi.Good("Book finished!");
 }
 
+//momxmarebeli irchevs enas da vachvenebt asoebs 11-11 striqonshi
 void ShowAlphabet(User user)
 {
     ConsoleUi.Title(Texts.Both("alphabet", user));
@@ -523,6 +530,7 @@ void Finale(User user)
     ConsoleUi.Info("Tip: you can start everything again in Profile -> Reset progress.");
 }
 
+//monacemebi, medlebi da profilis martvi punqtebi
 bool ShowProfile(User user)
 {
     while (true)
@@ -590,6 +598,7 @@ bool ShowProfile(User user)
     }
 }
 
+//saswavli enis shecvla
 void ChangeLearningLanguage(User user)
 {
     Lang[] options = learnable.Where(l => l != user.Learning && l != user.Native).ToArray();
@@ -622,6 +631,7 @@ void ChangeLearningLanguage(User user)
     }
 }
 
+//ferebis shecvla mititebuli palitridan feris amorchevis shedegad
 void ChangeTheme(User user)
 {
     string[] names = Themes.Names;
@@ -634,6 +644,7 @@ void ChangeTheme(User user)
     ConsoleUi.Good($"Theme changed to {user.Theme}.");
 }
 
+//usernames shecvla parolis shemowmebis shemdeg
 void ChangeUsername(User user)
 {
     string newName = ConsoleUi.Ask("New username (Enter = cancel): ");
@@ -664,6 +675,7 @@ void ChangeUsername(User user)
     }
 }
 
+//parolis shecvla mimdinare parolis shemowmebit
 void ChangePassword(User user)
 {
     string current = ConsoleUi.AskSecret("Current password (Enter = cancel): ");

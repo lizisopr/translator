@@ -4,6 +4,7 @@ using translator.Services;
 
 namespace translator.Levels
 {
+    //qmnis shesabamis levels nomris mixedvit
     public static class LevelFactory
     {
         public static Level Create(int number, GameData data, User player)

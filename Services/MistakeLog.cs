@@ -26,7 +26,7 @@ namespace translator.Services
             return Path.Combine(FileStorage.DataDir, Folder, $"{safeName}_{learning}.txt");
         }
 
-        //usernames shecvlis shemtxvevashi gadaaqvs shecdomebis faili axal misamartze
+        //usernames shecvlis shemtxvevashi gadaaqvs shecdomebi axal misamartze
         public static void Move(string oldUsername, User player)
         {
             string from = BuildPath(oldUsername, player.Learning);

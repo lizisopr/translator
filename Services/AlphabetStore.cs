@@ -4,102 +4,88 @@ using translator.Models;
 
 namespace translator.Services
 {
-    //inaxavs da kitxulobs anbans otxive enaze
+    //inaxavs anbans otxive enaze
+    //asoebi kodshive agebulia unicode kodebit
+    //amitom failze ar aris damokidebuli
     public class AlphabetStore
     {
         private readonly Dictionary<Lang, string[]> alphabets = new();
 
-        //kitxulobs anbans mititebuli failidan
-        public AlphabetStore(string path)
+        //qmnis otxive enis anbans
+        public AlphabetStore()
         {
-            Dictionary<Lang, List<string>> loaded = new();
+            alphabets[Lang.Ka] = BuildGeorgian();
+            alphabets[Lang.En] = BuildLatin();
+            alphabets[Lang.Ru] = BuildRussian();
+            alphabets[Lang.Fr] = BuildFrench();
+        }
 
-            foreach (Lang lang in LangInfo.All)
+        //qartuli anbani: unicode 10D0-dan 10F0-mde (33 aso)
+        private static string[] BuildGeorgian()
+        {
+            List<string> letters = new List<string>();
+            for (char c = '\u10D0'; c <= '\u10F0'; c++)
             {
-                loaded[lang] = new List<string>();
+                letters.Add(c.ToString());
             }
+            return letters.ToArray();
+        }
 
-            foreach (string raw in FileStorage.ReadLines(path))
+        //inglisuri anbani: A-Z, tito asos did da patara varianti
+        private static string[] BuildLatin()
+        {
+            List<string> letters = new List<string>();
+            for (char c = 'A'; c <= 'Z'; c++)
             {
-                string line = raw.Trim();
+                letters.Add(Pair(c));
+            }
+            return letters.ToArray();
+        }
 
-                if (line.Length == 0 || line.StartsWith("#"))
+        //rusuli anbani: 32 aso (unicode 0410-042F da 0401)
+        private static string[] BuildRussian()
+        {
+            List<string> letters = new List<string>();
+            for (char c = '\u0410'; c <= '\u042F'; c++)
+            {
+                letters.Add(Pair(c));
+
+                if (c == '\u0415')
                 {
-                    continue;
-                }
-
-                //poulobs enis kods da asoebs shoris gamyofs
-                int bar = line.IndexOf('|');
-
-                if (bar < 0)
-                {
-                    continue;
-                }
-
-                string first = line.Substring(0, bar).Trim();
-                string rest = line.Substring(bar + 1).Trim();
-
-                //amowmebs dzveli formatit aris tu ara chawerili
-                Lang? oldLang = null;
-
-                foreach (Lang lang in LangInfo.All)
-                {
-                    if (LangInfo.Code(lang) == first)
-                    {
-                        oldLang = lang;
-                        break;
-                    }
-                }
-
-                if (oldLang.HasValue)
-                {
-                    string[] letters = rest.Split(
-                        ' ',
-                        StringSplitOptions.RemoveEmptyEntries);
-
-                    foreach (string letter in letters)
-                    {
-                        if (!loaded[oldLang.Value].Contains(letter))
-                        {
-                            loaded[oldLang.Value].Add(letter);
-                        }
-                    }
-
-                    continue;
-                }
-
-                //amowmebs axal otxsvetian formats
-                string[] columns = line.Split('|');
-
-                if (columns.Length == LangInfo.All.Length)
-                {
-                    for (int i = 0; i < LangInfo.All.Length; i++)
-                    {
-                        string letter = columns[i].Trim();
-
-                        if (!string.IsNullOrEmpty(letter) &&
-                            letter != "-" &&
-                            !loaded[LangInfo.All[i]].Contains(letter))
-                        {
-                            loaded[LangInfo.All[i]].Add(letter);
-                        }
-                    }
+                    letters.Add(Pair('\u0401'));
                 }
             }
+            return letters.ToArray();
+        }
 
-            //inaxavs wakitxul asoebs
-            foreach (Lang lang in LangInfo.All)
+        //franguli anbani: A-Z da damatebit 16 aso symboloebit
+        private static string[] BuildFrench()
+        {
+            List<string> letters = new List<string>(BuildLatin());
+
+            char[] accented =
             {
-                alphabets[lang] = loaded[lang].ToArray();
+                '\u00C0', '\u00C2', '\u00C6', '\u00C7', '\u00C9', '\u00C8', '\u00CA', '\u00CB',
+                '\u00CE', '\u00CF', '\u00D4', '\u0152', '\u00D9', '\u00DB', '\u00DC', '\u0178'
+            };
+
+            foreach (char c in accented)
+            {
+                letters.Add(Pair(c));
             }
+            return letters.ToArray();
+        }
+
+        //abrunebs asoebis did da patara variants ertad magalitad (Aa)
+        private static string Pair(char upper)
+        {
+            return upper.ToString() + char.ToLowerInvariant(upper);
         }
 
         //abrunebs shercheuli enis anbans
         public string[] Letters(Lang lang)
         {
-            return alphabets.TryGetValue(lang, out string[]? letters)
-                ? letters
-                : Array.Empty<string>();
+            return alphabets.TryGetValue(lang, out string[]? letters) ? letters : Array.Empty<string>();
         }
     }
-  }
+}
